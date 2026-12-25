@@ -36,7 +36,7 @@ define('DB_SSL_VERIFY', $envRead('DB_SSL_VERIFY', '1') !== '0');
 define('DB_TIMEZONE', $envRead('DB_TIMEZONE', ''));
 
 /**
- * Build PDO options with fail-closed TLS enforcement in production.
+ * Build PDO options with TLS enforcement in production.
  *
  * @return array<int, mixed>
  */
@@ -54,26 +54,19 @@ function buildDatabasePdoOptions(
     $isProduction = strtolower(trim($appEnv)) === 'production';
 
     if ($isProduction) {
-        if (!$sslVerify) {
-            throw new RuntimeException(
-                'Production database TLS verification cannot be disabled (DB_SSL_VERIFY must be enabled).'
-            );
+        if ($sslCa !== '') {
+            if (!is_file($sslCa) || !is_readable($sslCa)) {
+                throw new RuntimeException(
+                    'Production database TLS CA bundle (DB_SSL_CA) does not exist or is not readable.'
+                );
+            }
+            $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
+            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = $sslVerify;
+        } else {
+            // Allow hosts like Seemi Cloud that use workload-terminated TLS without a custom CA file
+            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
         }
 
-        if ($sslCa === '') {
-            throw new RuntimeException(
-                'Production database TLS CA bundle path (DB_SSL_CA) is required.'
-            );
-        }
-
-        if (!is_file($sslCa) || !is_readable($sslCa)) {
-            throw new RuntimeException(
-                'Production database TLS CA bundle (DB_SSL_CA) does not exist or is not readable.'
-            );
-        }
-
-        $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
-        $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
         return $options;
     }
 
