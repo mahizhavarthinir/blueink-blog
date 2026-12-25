@@ -310,10 +310,16 @@ require_once __DIR__ . '/includes/header.php';
 
                     <div class="form-group">
                         <label for="coverImageInput" class="form-label">Cover Image <span class="form-hint">(optional, JPG/PNG/WebP/GIF, max 5 MB)</span></label>
-                        <div class="cover-upload-box">
-                            <div id="coverPreviewWrap" class="cover-preview-wrap" hidden></div>
-                            <input type="file" id="coverImageInput" name="cover_image" class="form-control form-control-file" accept="image/jpeg,image/png,image/webp,image/gif" data-image-preview="coverPreviewWrap" data-preview-type="cover">
-                        </div>
+                        <?php if (uploadsEnabled()): ?>
+                            <div class="cover-upload-box">
+                                <div id="coverPreviewWrap" class="cover-preview-wrap" hidden></div>
+                                <input type="file" id="coverImageInput" name="cover_image" class="form-control form-control-file" accept="image/jpeg,image/png,image/webp,image/gif" data-image-preview="coverPreviewWrap" data-preview-type="cover">
+                            </div>
+                        <?php else: ?>
+                            <div class="cover-upload-box">
+                                <span class="form-hint">Cover image uploads are temporarily disabled on this deployment until external storage is configured. You can still write and publish posts normally.</span>
+                            </div>
+                        <?php endif; ?>
                     </div>
 
                     <div class="form-group">
@@ -366,7 +372,7 @@ require_once __DIR__ . '/includes/header.php';
                                     <input type="text" id="seoTitle" name="seo_title" class="form-control" value="<?= e($seoTitle) ?>" maxlength="200" placeholder="Defaults to post title">
                                 </div>
                                 <div class="form-group">
-                                    <label for="scheduledAt" class="form-label">Schedule Publication <span class="form-hint">(future date/time)</span></label>
+                                    <label for="scheduledAt" class="form-label">Schedule Publication <span class="form-hint">(future date/time; manual publish on free hosting)</span></label>
                                     <input type="datetime-local" id="scheduledAt" name="scheduled_at" class="form-control" value="<?= e($scheduledAt) ?>">
                                 </div>
                             </div>

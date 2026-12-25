@@ -217,8 +217,8 @@ if ($action === 'reading_progress') {
         $pdo->prepare(
             'INSERT INTO reading_history (user_id, post_id, progress_percent, last_read_at)
              VALUES (:uid, :pid, :prog, NOW())
-             ON DUPLICATE KEY UPDATE progress_percent = GREATEST(progress_percent, VALUES(progress_percent)), last_read_at = NOW()'
-        )->execute([':uid' => $userId, ':pid' => $postId, ':prog' => $progress]);
+             ON DUPLICATE KEY UPDATE progress_percent = GREATEST(progress_percent, :prog2), last_read_at = NOW()'
+        )->execute([':uid' => $userId, ':pid' => $postId, ':prog' => $progress, ':prog2' => $progress]);
     }
 
     jsonResponse(['ok' => true, 'progress' => $progress]);

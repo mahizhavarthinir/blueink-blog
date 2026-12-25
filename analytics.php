@@ -91,13 +91,16 @@ if ($isAll) {
     $fStmt->execute([':s' => $startDt, ':e' => $endDt]);
 
     $topStmt = $pdo->query(
-        'SELECT p.id, p.title, p.status, p.views,
-                (SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id) AS likes,
-                (SELECT COUNT(*) FROM comments cm WHERE cm.post_id = p.id) AS comments,
-                u.username
-         FROM posts p
-         INNER JOIN users u ON u.id = p.user_id
-         ORDER BY (p.views + likes * 3 + comments * 5) DESC, p.views DESC
+        'SELECT id, title, status, views, likes, comments, username
+         FROM (
+             SELECT p.id, p.title, p.status, p.views,
+                    (SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id) AS likes,
+                    (SELECT COUNT(*) FROM comments cm WHERE cm.post_id = p.id) AS comments,
+                    u.username
+             FROM posts p
+             INNER JOIN users u ON u.id = p.user_id
+         ) AS top_posts
+         ORDER BY (top_posts.views + top_posts.likes * 3 + top_posts.comments * 5) DESC, top_posts.views DESC
          LIMIT 10'
     );
     $topPosts = $topStmt->fetchAll();
@@ -138,14 +141,17 @@ if ($isAll) {
     $fStmt->execute([':uid' => $userId, ':s' => $startDt, ':e' => $endDt]);
 
     $topStmt = $pdo->prepare(
-        'SELECT p.id, p.title, p.status, p.views,
-                (SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id) AS likes,
-                (SELECT COUNT(*) FROM comments cm WHERE cm.post_id = p.id) AS comments,
-                u.username
-         FROM posts p
-         INNER JOIN users u ON u.id = p.user_id
-         WHERE p.user_id = :uid
-         ORDER BY (p.views + likes * 3 + comments * 5) DESC, p.views DESC
+        'SELECT id, title, status, views, likes, comments, username
+         FROM (
+             SELECT p.id, p.title, p.status, p.views,
+                    (SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id) AS likes,
+                    (SELECT COUNT(*) FROM comments cm WHERE cm.post_id = p.id) AS comments,
+                    u.username
+             FROM posts p
+             INNER JOIN users u ON u.id = p.user_id
+             WHERE p.user_id = :uid
+         ) AS top_posts
+         ORDER BY (top_posts.views + top_posts.likes * 3 + top_posts.comments * 5) DESC, top_posts.views DESC
          LIMIT 10'
     );
     $topStmt->execute([':uid' => $userId]);

@@ -345,16 +345,20 @@ require_once __DIR__ . '/includes/header.php';
                         </div>
                         <div class="avatar-upload-controls">
                             <label for="avatarInput" class="form-label">Profile Picture</label>
-                            <input
-                                type="file"
-                                id="avatarInput"
-                                name="avatar"
-                                class="form-control form-control-file"
-                                accept="image/jpeg,image/png,image/webp,image/gif"
-                                data-image-preview="avatarPreviewWrap"
-                                data-preview-type="avatar"
-                            >
-                            <span class="form-hint">JPG, PNG, WebP, or GIF up to 2 MB.</span>
+                            <?php if (uploadsEnabled()): ?>
+                                <input
+                                    type="file"
+                                    id="avatarInput"
+                                    name="avatar"
+                                    class="form-control form-control-file"
+                                    accept="image/jpeg,image/png,image/webp,image/gif"
+                                    data-image-preview="avatarPreviewWrap"
+                                    data-preview-type="avatar"
+                                >
+                                <span class="form-hint">JPG, PNG, WebP, or GIF up to 2 MB.</span>
+                            <?php else: ?>
+                                <span class="form-hint">Avatar uploads are temporarily disabled on this deployment until external storage is configured. Your initials avatar will be used.</span>
+                            <?php endif; ?>
                             <?php if (!empty($user['avatar'])): ?>
                                 <label class="checkbox-inline" style="margin-top: 6px;">
                                     <input type="checkbox" name="remove_avatar" value="1">

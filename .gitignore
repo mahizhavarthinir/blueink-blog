@@ -3,6 +3,7 @@
 # Environment files, secrets, certificates & keys
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 *.crt

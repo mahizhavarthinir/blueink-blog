@@ -331,7 +331,11 @@ require_once __DIR__ . '/includes/header.php';
                                     <img src="<?= e((string) $post['cover_image']) ?>" alt="Current cover image" class="cover-preview-img">
                                 <?php endif; ?>
                             </div>
-                            <input type="file" id="coverImageInput" name="cover_image" class="form-control form-control-file" accept="image/jpeg,image/png,image/webp,image/gif" data-image-preview="coverPreviewWrap" data-preview-type="cover">
+                            <?php if (uploadsEnabled()): ?>
+                                <input type="file" id="coverImageInput" name="cover_image" class="form-control form-control-file" accept="image/jpeg,image/png,image/webp,image/gif" data-image-preview="coverPreviewWrap" data-preview-type="cover">
+                            <?php else: ?>
+                                <span class="form-hint">Cover image uploads are temporarily disabled on this deployment until external storage is configured.</span>
+                            <?php endif; ?>
                             <?php if ($hasCover): ?>
                                 <label class="checkbox-inline" style="margin-top:8px;">
                                     <input type="checkbox" name="remove_cover" value="1">
@@ -389,7 +393,7 @@ require_once __DIR__ . '/includes/header.php';
                                     <input type="text" id="seoTitle" name="seo_title" class="form-control" value="<?= e($seoTitle) ?>" maxlength="200">
                                 </div>
                                 <div class="form-group">
-                                    <label for="scheduledAt" class="form-label">Schedule Publication</label>
+                                    <label for="scheduledAt" class="form-label">Schedule Publication <span class="form-hint">(manual publish on free hosting)</span></label>
                                     <input type="datetime-local" id="scheduledAt" name="scheduled_at" class="form-control" value="<?= e($scheduledAt) ?>">
                                 </div>
                             </div>

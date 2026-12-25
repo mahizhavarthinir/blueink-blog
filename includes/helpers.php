@@ -71,6 +71,21 @@ function deleteUploadedFile(?string $relativePath): void
 }
 
 /**
+ * Check whether local image uploads are enabled (env UPLOADS_ENABLED).
+ * Defaults to true locally (XAMPP); set UPLOADS_ENABLED=0 on ephemeral free hosts.
+ */
+function uploadsEnabled(): bool
+{
+    $raw = getenv('UPLOADS_ENABLED');
+    if ($raw === false || trim($raw) === '') {
+        return true;
+    }
+
+    $normalized = strtolower(trim($raw));
+    return !in_array($normalized, ['0', 'false', 'off', 'no'], true);
+}
+
+/**
  * Handle an image upload securely (checks size, MIME via finfo, and getimagesize).
  *
  * @return array{ok: bool, path: ?string, error: ?string}
@@ -86,6 +101,14 @@ function handleImageUpload(string $fieldName, string $subDir, int $maxBytes): ar
 
     if ($errorCode === UPLOAD_ERR_NO_FILE) {
         return ['ok' => true, 'path' => null, 'error' => null];
+    }
+
+    if (!uploadsEnabled()) {
+        return [
+            'ok'    => false,
+            'path'  => null,
+            'error' => 'Image uploads are temporarily disabled on this deployment until external storage is configured.',
+        ];
     }
 
     if ($errorCode === UPLOAD_ERR_INI_SIZE || $errorCode === UPLOAD_ERR_FORM_SIZE) {
@@ -453,33 +476,36 @@ function syncPostTags(PDO $pdo, int $postId, array $tagNames): void
 function getRelatedPosts(PDO $pdo, int $postId, ?int $categoryId, int $limit = 3): array
 {
     $stmt = $pdo->prepare(
-        "SELECT
-            p.id,
-            p.title,
-            p.content,
-            p.cover_image,
-            p.created_at,
-            p.views,
-            u.username,
-            u.avatar,
-            c.name AS category_name,
-            c.slug AS category_slug,
-            (
-                CASE WHEN :cat_match_id IS NOT NULL AND p.category_id = :cat_match_eq THEN 2 ELSE 0 END
-                + (
-                    SELECT COUNT(*)
-                    FROM post_tags pt1
-                    INNER JOIN post_tags pt2 ON pt2.tag_id = pt1.tag_id
-                    WHERE pt1.post_id = p.id AND pt2.post_id = :post_id_tags
-                ) * 3
-            ) AS relevance_score
-         FROM posts p
-         INNER JOIN users u ON u.id = p.user_id
-         LEFT JOIN categories c ON c.id = p.category_id
-         WHERE p.status = 'published'
-           AND p.id <> :post_id_exclude
-         HAVING relevance_score > 0
-         ORDER BY relevance_score DESC, p.created_at DESC
+        "SELECT id, title, content, cover_image, created_at, views, username, avatar, category_name, category_slug, relevance_score
+         FROM (
+             SELECT
+                 p.id,
+                 p.title,
+                 p.content,
+                 p.cover_image,
+                 p.created_at,
+                 p.views,
+                 u.username,
+                 u.avatar,
+                 c.name AS category_name,
+                 c.slug AS category_slug,
+                 (
+                     CASE WHEN :cat_match_id IS NOT NULL AND p.category_id = :cat_match_eq THEN 2 ELSE 0 END
+                     + (
+                         SELECT COUNT(*)
+                         FROM post_tags pt1
+                         INNER JOIN post_tags pt2 ON pt2.tag_id = pt1.tag_id
+                         WHERE pt1.post_id = p.id AND pt2.post_id = :post_id_tags
+                     ) * 3
+                 ) AS relevance_score
+             FROM posts p
+             INNER JOIN users u ON u.id = p.user_id
+             LEFT JOIN categories c ON c.id = p.category_id
+             WHERE p.status = 'published'
+               AND p.id <> :post_id_exclude
+         ) AS related_candidates
+         WHERE related_candidates.relevance_score > 0
+         ORDER BY related_candidates.relevance_score DESC, related_candidates.created_at DESC
          LIMIT :limit"
     );
 

@@ -76,9 +76,9 @@ function setSetting(PDO $pdo, string $key, string $value): void
     $stmt = $pdo->prepare(
         'INSERT INTO site_settings (setting_key, setting_value)
          VALUES (:k, :v)
-         ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)'
+         ON DUPLICATE KEY UPDATE setting_value = :v2'
     );
-    $stmt->execute([':k' => $key, ':v' => $value]);
+    $stmt->execute([':k' => $key, ':v' => $value, ':v2' => $value]);
     getSiteSettings($pdo, true);
 }
 
