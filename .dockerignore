@@ -1,0 +1,20 @@
+# Exclude version control, docs, SQL dumps, local uploads, and secrets from Docker image
+# NOTE: Do NOT exclude root .htaccess or uploads/.htaccess!
+.git
+.gitignore
+.env
+.env.*
+*.md
+*.sql
+*.log
+*.bak
+*.zip
+Dockerfile
+render.yaml
+.dockerignore
+migrations/
+uploads/avatars/*
+uploads/covers/*
+!uploads/.htaccess
+!uploads/avatars/.gitkeep
+!uploads/covers/.gitkeep

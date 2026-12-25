@@ -1,0 +1,22 @@
+# BlueInk Blog — Apache 2.4 Security Rules
+Options -Indexes
+
+# Block direct HTTP access to SQL dumps, docs, logs, configs, container specs, and scripts
+<FilesMatch "\.(sql|md|log|ini|bak|env|sh|bat|lock|dist|yml|yaml)$">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "^(Dockerfile|render\.yaml|\.dockerignore)$">
+    Require all denied
+</FilesMatch>
+
+# Block direct HTTP access to internal directories
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(\.git|config|includes|migrations|scripts|docker)(/|$) - [F,L,NC]
+</IfModule>
+
+# Protect dotfiles (e.g., .htaccess, .env, .git)
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

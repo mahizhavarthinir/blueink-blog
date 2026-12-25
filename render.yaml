@@ -1,0 +1,69 @@
+# BlueInk Blog — Render Blueprint (No secrets stored in this file)
+# Target: Render Docker Web Service (Singapore) + External AWS RDS MariaDB 10.11 (Mumbai ap-south-1)
+# All database credentials MUST be entered securely in the Render Dashboard (sync: false).
+
+services:
+  - type: web
+    name: blueink-blog
+    runtime: docker
+    region: singapore
+    plan: starter
+    healthCheckPath: /index.php
+    disk:
+      name: blueink-uploads
+      mountPath: /var/www/html/uploads
+      sizeGB: 2
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_URL
+        sync: false
+      - key: TZ
+        value: Asia/Kolkata
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+      - key: DB_SSL_CA
+        value: /etc/ssl/certs/aws-rds-global-bundle.pem
+      - key: DB_SSL_VERIFY
+        value: "1"
+      - key: DB_TIMEZONE
+        value: "+05:30"
+
+  - type: cron
+    name: blueink-publish-scheduled
+    runtime: docker
+    region: singapore
+    plan: starter
+    schedule: "*/5 * * * *"
+    dockerCommand: php /var/www/html/scripts/publish_scheduled.php
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_URL
+        sync: false
+      - key: TZ
+        value: Asia/Kolkata
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+      - key: DB_SSL_CA
+        value: /etc/ssl/certs/aws-rds-global-bundle.pem
+      - key: DB_SSL_VERIFY
+        value: "1"
+      - key: DB_TIMEZONE
+        value: "+05:30"

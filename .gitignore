@@ -1,0 +1,58 @@
+# BlueInk Blog — Git Ignore Rules (Private GitHub Repository)
+
+# Environment files, secrets, certificates & keys
+.env
+.env.*
+*.pem
+*.key
+*.crt
+*.p12
+
+# Database dumps, exports & local backups (keep schema/migration SQL files)
+*backup*.sql
+*dump*.sql
+backups/
+*.bak
+*.zip
+*.tar.gz
+*.7z
+
+# Logs, caches & temporary local development artifacts
+*.log
+error_log
+php_error_log
+tmp/
+temp/
+*.tmp
+*.swp
+*.swo
+*~
+
+# User-uploaded content (keep uploads/.htaccess protection rule!)
+uploads/avatars/*
+uploads/covers/*
+!uploads/.htaccess
+!uploads/avatars/.gitkeep
+!uploads/covers/.gitkeep
+
+# OS & editor artifacts
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# Internal QA, security, Docker & deployment audit reports
+DATABASE_PROVIDER_COMPATIBILITY_REPORT.md
+DOCKER_BUILD_VERIFICATION.md
+DOCKER_IMAGE_INSPECTION.md
+DOCKER_RUNTIME_SMOKE_TEST.md
+FINAL_BROWSER_QA_REPORT.md
+FINAL_DEPLOYMENT_CONFIGURATION_AUDIT.md
+FINAL_RENDER_READINESS_REVIEW.md
+GITHUB_PRE_PUSH_AUDIT.md
+LOCAL_REGRESSION_TEST_REPORT.md
+MANAGED_MARIADB_PROVIDER_COMPARISON.md
+POST_FIX_CONFIGURATION_VERIFICATION.md
+PRE_DEPLOYMENT_QA_REPORT.md
+RENDER_PREPARATION_CHANGELOG.md
